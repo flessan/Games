@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>LintasIndo - Halaman 6</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Nunito:wght@400;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        /* ============================
+           CSS Custom Properties
+           ============================ */
+        :root {
+            --bg: #1a1a2e;
+            --fg: #ffffff;
+            --muted: #a0a0b0;
+            --accent: #d7f039;
+            --accent-glow: rgba(245, 166, 35, 0.4);
+            --red: #E74C3C;
+            --green: #43A047;
+            --card: rgba(10, 10, 20, 0.85);
+            --card-border: rgba(255, 255, 255, 0.1);
+            --font-display: 'Fredoka', cursive, sans-serif;
+            --font-body: 'Nunito', sans-serif;
+        }
+
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
+            font-family: var(--font-body);
+            background: var(--bg);
+            color: var(--fg);
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        /* ============================
+           Background & Overlays
+           ============================ */
+        #bg-layer {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            background-size: cover;
+            background-position: center;
+            background-color: var(--bg);
+            transition: opacity 1.2s ease;
+        }
+
+        #bg-layer.fade {
+            opacity: 0;
+        }
+
+        #vignette {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            background: radial-gradient(ellipse at 50% 50%, transparent 40%, rgba(0, 0, 0, 0.6) 100%);
+            pointer-events: none;
+        }
+
+        #overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 2;
+            background: linear-gradient(180deg, rgba(0, 0, 0, 0.2) 0%, transparent 40%, rgba(0, 0, 0, 0.7) 100%);
+            pointer-events: none;
+        }
+
+        /* ============================
+           Karakter Sprite
+           ============================ */
+        #chara-container {
+            position: fixed;
+            bottom: 220px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+            display: flex;
+            justify-content: center;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+
+        #chara-container.hidden {
+            opacity: 0;
+        }
+
+        .chara-img {
+            max-height: 50vh;
+            max-width: 80vw;
+            object-fit: contain;
+            filter: drop-shadow(0 10px 30px rgba(0, 0, 0, 0.6));
+        }
+
+        .chara-enter {
+            animation: charaSlideUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes charaSlideUp {
+            from {
+                transform: translateY(40px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* ============================
+           Dialog Box
+           ============================ */
+        #dialog-wrapper {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 20;
+            padding: 16px;
+            display: flex;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.6s ease;
+        }
+
+        #dialog-wrapper.visible {
+            opacity: 1;
+        }
+
+        #dialog-box {
+            width: 100%;
+            max-width: 900px;
+            background: var(--card);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--card-border);
+            border-radius: 18px;
+            padding: 24px 32px 28px;
+            position: relative;
+            cursor: pointer;
+            box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+        }
+
+        #char-name {
+            position: absolute;
+            top: -16px;
+            left: 24px;
+            background: var(--accent);
+            color: #1a1a2e;
+            font-family: var(--font-display);
+            font-weight: 700;
+            padding: 6px 20px;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            transition: opacity 0.3s, background 0.3s;
+        }
+
+        #char-name.hidden-name {
+            opacity: 0;
+        }
+
+        #char-name.name-player {
+            background: var(--green);
+        }
+
+        #dialog-text {
+            font-size: 1.1rem;
+            line-height: 1.7;
+            color: #fff;
+            min-height: 4.5rem;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        #next-indicator {
+            position: absolute;
+            bottom: 12px;
+            right: 20px;
+            width: 0;
+            height: 0;
+            border-left: 8px solid transparent;
+            border-right: 8px solid transparent;
+            border-top: 10px solid var(--accent);
+            animation: bounce-down 1s infinite ease-in-out;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        #next-indicator.show {
+            opacity: 1;
+        }
+
+        @keyframes bounce-down {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(5px);
+            }
+        }
+
+        /* ============================
+           Pilihan Cabang
+           ============================ */
+        #choice-container {
+            position: fixed;
+            inset: 0;
+            z-index: 30;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(6px);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+        }
+
+        #choice-container.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .choice-btn {
+            background: rgba(245, 166, 35, 0.12);
+            border: 2px solid var(--accent);
+            color: #fff;
+            padding: 16px 36px;
+            font-size: 1.1rem;
+            font-family: var(--font-display);
+            font-weight: 600;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            min-width: 320px;
+            text-align: center;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .choice-btn:hover {
+            background: var(--accent);
+            color: #1a1a2e;
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 8px 24px var(--accent-glow);
+        }
+
+        /* ============================
+           Ending Screen
+           ============================ */
+        #ending-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background: radial-gradient(circle at center, #2a2a4e 0%, #0a0a14 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 1.5s ease;
+            padding: 20px;
+            text-align: center;
+        }
+
+        #ending-screen.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .sim-card {
+            background: linear-gradient(135deg, #E0E0E0, #F5F5F5);
+            border-radius: 16px;
+            padding: 24px 32px;
+            color: #1a1a2e;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6), inset 0 2px 0 rgba(255, 255, 255, 0.8);
+            transform: scale(0.8);
+            transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+            max-width: 340px;
+            width: 100%;
+            margin-bottom: 32px;
+            position: relative;
+            overflow: hidden;
+            border: 4px solid #fff;
+        }
+
+        #ending-screen.active .sim-card {
+            transform: scale(1);
+        }
+
+        .sim-header {
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--red);
+            margin-bottom: 16px;
+            letter-spacing: 1px;
+        }
+
+        .sim-name {
+            font-family: var(--font-body);
+            font-weight: 800;
+            font-size: 1.4rem;
+            color: #0D1B2A;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .sim-detail {
+            font-family: var(--font-body);
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #37474F;
+            margin-bottom: 4px;
+        }
+
+        .sim-stamp {
+            position: absolute;
+            bottom: 16px;
+            right: 16px;
+            background: var(--red);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-family: var(--font-display);
+            font-size: 0.7rem;
+            font-weight: 700;
+            transform: rotate(-12deg);
+            opacity: 0.8;
+        }
+
+        .end-title {
+            font-family: var(--font-display);
+            font-size: clamp(2rem, 6vw, 3rem);
+            font-weight: 700;
+            color: var(--accent);
+            text-shadow: 0 0 20px var(--accent-glow);
+            margin-bottom: 12px;
+        }
+
+        .end-sub {
+            font-size: 1.1rem;
+            color: var(--muted);
+            margin-bottom: 36px;
+            line-height: 1.6;
+            max-width: 500px;
+        }
+
+        .restart-btn {
+            background: var(--accent);
+            color: #1a1a2e;
+            border: none;
+            padding: 14px 32px;
+            font-family: var(--font-display);
+            font-size: 1.1rem;
+            font-weight: 700;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+        }
+
+        .restart-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px var(--accent-glow);
+        }
+
+        /* ============================
+           Transisi & Responsif
+           ============================ */
+        #transition {
+            position: fixed;
+            inset: 0;
+            z-index: 500;
+            background: #000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 1s ease;
+        }
+
+        #transition.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        @media (max-width: 600px) {
+            .chara-img {
+                max-height: 40vh;
+            }
+
+            #dialog-box {
+                padding: 20px 20px 24px;
+                border-radius: 14px;
+            }
+
+            #dialog-text {
+                font-size: 1rem;
+                min-height: 3.5rem;
+            }
+
+            .choice-btn {
+                min-width: 260px;
+                padding: 14px 24px;
+                font-size: 1rem;
+            }
+
+            .sim-card {
+                padding: 20px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.2s !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="bg-layer" aria-hidden="true"></div>
+    <div id="vignette" aria-hidden="true"></div>
+    <div id="overlay" aria-hidden="true"></div>
+
+    <div id="chara-container" class="hidden" aria-hidden="true">
+        <img id="chara-img" class="chara-img" alt="Karakter" />
+    </div>
+
+    <div id="dialog-wrapper">
+        <div id="dialog-box" role="button" tabindex="0" aria-label="Klik untuk lanjut">
+            <div id="char-name" class="hidden-name">Petugas</div>
+            <div id="dialog-text"></div>
+            <div id="next-indicator"></div>
+        </div>
+    </div>
+
+    <div id="choice-container" role="menu"></div>
+
+    <!-- Layar Ending / SIM Card -->
+    <div id="ending-screen">
+        <div class="sim-card">
+            <div class="sim-header">REPUBLIK INDONESIA</div>
+            <div class="sim-name" id="sim-name">Nama Pemain</div>
+            <div class="sim-detail">SIM C - Berkendaraan Roda Empat</div>
+            <div class="sim-detail">POLRES BANJARMASIN</div>
+            <div class="sim-stamp">VERIFIED</div>
+        </div>
+        <div class="end-title">Selamat!</div>
+        <div class="end-sub">Kamu telah berhasil menyelesaikan proses pembuatan SIM. Ingat, keselamatan berkendara ada
+            di tanganmu!</div>
+        <button class="restart-btn" onclick="restartGame()">CEK SIM-C MU!</button>
+    </div>
+
+    <div id="transition" aria-hidden="true"></div>
+
+    <script>
+        /* ================================================
+           Konfigurasi Aset
+           ================================================ */
+        const ASSETS = {
+            bg: {
+                ngambil: '../../../gudang/bg/potret.png' // Ruang pengambilan foto
+            },
+            chara: {
+                polisi: '../../../gudang/man/polpol.png'
+            }
+        };
+
+        /* ================================================
+           Baca Nama Pemain dari Parameter URL (?tio=...)
+           ================================================ */
+        const urlParams = new URLSearchParams(window.location.search);
+        const playerName = urlParams.get('tio') || 'Warga';
+
+        /* Isi nama di SIM Card sejak awal */
+        document.getElementById('sim-name').textContent = playerName;
+
+        /* ================================================
+           Data Cerita & Sistem Dialog
+           ================================================ */
+        let currentQueue = [];
+        let currentIndex = 0;
+        let isTyping = false;
+        let typeInterval = null;
+
+        /* Narasi utama halaman 6: Ruang Foto dan Pengambilan SIM */
+        const mainDialogs = [
+            {
+                type: 'narration',
+                text: "Kamu memasuki ruang pengambilan foto.",
+                bg: ASSETS.bg.ngambil
+            },
+            {
+                type: 'dialog',
+                name: "Petugas Polisi",
+                text: "Nah, ini ruang foto. Silakan duduk dan rapikan penampilanmu.",
+                chara: ASSETS.chara.polisi
+            },
+            {
+                type: 'choice',
+                text: "Gaya foto apa yang kamu pilih untuk SIM-mu?",
+                choices: [
+                    { text: "Tersenyum ramah dan sopan", branch: 'branchSmile' },
+                    { text: "Wajah datar tanpa ekspresi", branch: 'branchFlat' }
+                ]
+            }
+        ];
+
+        /* Cabang cerita berdasarkan pilihan gaya foto */
+        const branches = {
+            branchSmile: [
+                { type: 'narration', text: "*Cekrek!* Kamu tersenyum hangat ke arah kamera." },
+                { type: 'dialog', name: "Petugas Polisi", text: "Wah, fotonya bagus sekali! Kelihatan sangat ramah dan sopan.", chara: ASSETS.chara.polisi },
+            ],
+            branchFlat: [
+                { type: 'narration', text: "*Cekrek!* Kamu menatap kamera dengan wajah datar tanpa ekspresi." },
+                { type: 'dialog', name: "Petugas Polisi", text: "Pas foto standar ya? Tidak apa-apa, yang penting jelas.", chara: ASSETS.chara.polisi },
+            ]
+        };
+
+        /* Dialog penutup setelah foto (digabung kembali ke satu antrian) */
+        const finalDialogs = [
+            { type: 'dialog', name: "Petugas Polisi", text: "Baiklah, silakan tunggu sebentar di ruang tunggu. Proses pencetakan SIM butuh waktu singkat.", chara: ASSETS.chara.polisi },
+            { type: 'narration', text: "Beberapa menit berlalu... Kamu mendengar namamu dipanggil." },
+            { type: 'dialog', name: "Petugas Polisi", text: `Ini dia SIM baru kamu, ${playerName}!`, chara: ASSETS.chara.polisi },
+            { type: 'dialog', name: playerName, text: "Terima kasih banyak, Pak!", chara: null, nameClass: 'name-player' },
+            { type: 'dialog', name: "Petugas Polisi", text: "Sama-sama. Ingat, selalu taati rambu lalu lintas dan utamakan keselamatan berkendara!", chara: ASSETS.chara.polisi },
+            { type: 'action', action: showEnding }
+        ];
+
+        /* ================================================
+           Referensi DOM
+           ================================================ */
+        const $bgLayer = document.getElementById('bg-layer');
+        const $charaContainer = document.getElementById('chara-container');
+        const $charaImg = document.getElementById('chara-img');
+        const $dialogWrapper = document.getElementById('dialog-wrapper');
+        const $dialogBox = document.getElementById('dialog-box');
+        const $charName = document.getElementById('char-name');
+        const $dialogText = document.getElementById('dialog-text');
+        const $nextIndicator = document.getElementById('next-indicator');
+        const $choiceContainer = document.getElementById('choice-container');
+        const $transition = document.getElementById('transition');
+        const $endingScreen = document.getElementById('ending-screen');
+
+        /* ================================================
+           Fungsi Engine Visual Novel
+           ================================================ */
+        function changeBackground(url) {
+            if (!url || $bgLayer.style.backgroundImage.includes(url)) return;
+            $bgLayer.classList.add('fade');
+            setTimeout(() => {
+                $bgLayer.style.backgroundImage = `url('${url}')`;
+                $bgLayer.classList.remove('fade');
+            }, 600);
+        }
+
+        function showCharacter(url) {
+            if (url) {
+                if ($charaImg.src.endsWith(url.split('/').pop()) && !$charaContainer.classList.contains('hidden')) return;
+                $charaImg.src = url;
+                $charaContainer.classList.remove('hidden');
+                $charaImg.classList.remove('chara-enter');
+                void $charaImg.offsetWidth;
+                $charaImg.classList.add('chara-enter');
+            } else {
+                $charaContainer.classList.add('hidden');
+            }
+        }
+
+        function typeText(text, callback) {
+            isTyping = true;
+            $nextIndicator.classList.remove('show');
+            $dialogText.textContent = '';
+            let i = 0;
+            clearInterval(typeInterval);
+            typeInterval = setInterval(() => {
+                $dialogText.textContent += text.charAt(i);
+                i++;
+                if (i >= text.length) {
+                    clearInterval(typeInterval);
+                    isTyping = false;
+                    $nextIndicator.classList.add('show');
+                    if (callback) callback();
+                }
+            }, 30);
+        }
+
+        function skipTypeText(text) {
+            clearInterval(typeInterval);
+            $dialogText.textContent = text;
+            isTyping = false;
+            $nextIndicator.classList.add('show');
+        }
+
+        function processDialog() {
+            if (currentIndex >= currentQueue.length) return;
+            const data = currentQueue[currentIndex];
+
+            if (data.bg) changeBackground(data.bg);
+
+            if (data.type === 'narration') {
+                $charName.classList.add('hidden-name');
+                showCharacter(null);
+                typeText(data.text);
+            }
+            else if (data.type === 'dialog') {
+                $charName.classList.remove('hidden-name');
+                $charName.textContent = data.name;
+                if (data.nameClass) $charName.classList.add(data.nameClass);
+                else $charName.classList.remove('name-player');
+                showCharacter(data.chara);
+                typeText(data.text);
+            }
+            else if (data.type === 'choice') {
+                $charName.classList.add('hidden-name');
+                typeText(data.text, () => { renderChoices(data.choices); });
+            }
+            else if (data.type === 'action') {
+                $nextIndicator.classList.remove('show');
+                if (data.action) data.action();
+            }
+        }
+
+        function renderChoices(choices) {
+            $choiceContainer.innerHTML = '';
+            choices.forEach(c => {
+                const btn = document.createElement('button');
+                btn.className = 'choice-btn';
+                btn.textContent = c.text;
+                btn.onclick = () => handleChoice(c.branch);
+                $choiceContainer.appendChild(btn);
+            });
+            $choiceContainer.classList.add('active');
+        }
+
+        function handleChoice(branchName) {
+            $choiceContainer.classList.remove('active');
+            // Gabungkan cabang dengan dialog final
+            currentQueue = [...branches[branchName], ...finalDialogs];
+            currentIndex = 0;
+            processDialog();
+        }
+
+        function handleNext() {
+            if (isTyping) {
+                skipTypeText(currentQueue[currentIndex].text);
+                if (currentQueue[currentIndex].type === 'choice') renderChoices(currentQueue[currentIndex].choices);
+            } else {
+                if ($choiceContainer.classList.contains('active')) return;
+                currentIndex++;
+                if (currentIndex < currentQueue.length) {
+                    processDialog();
+                }
+            }
+        }
+
+        $dialogBox.addEventListener('click', handleNext);
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleNext(); }
+        });
+
+        /* ================================================
+           Ending Screen & Navigasi
+           ================================================ */
+        function showEnding() {
+            // Sembunyikan elemen visual novel
+            $dialogWrapper.classList.remove('visible');
+            $charaContainer.classList.add('hidden');
+
+            // Tampilkan layar ending / SIM Card
+            setTimeout(() => {
+                $endingScreen.classList.add('active');
+            }, 800);
+        }
+
+        function restartGame() {
+            $endingScreen.classList.remove('active');
+            $transition.classList.add('active');
+            setTimeout(() => {
+                // Kembali ke halaman 1 tanpa parameter (reset nama)
+                window.location.href = '../sim-c/';
+            }, 1200);
+        }
+
+        /* ================================================
+           Inisialisasi Halaman
+           ================================================ */
+        function init() {
+            $transition.classList.add('active');
+
+            if (mainDialogs[0].bg) {
+                $bgLayer.style.backgroundImage = `url('${mainDialogs[0].bg}')`;
+            }
+
+            setTimeout(() => {
+                $transition.classList.remove('active');
+                $dialogWrapper.classList.add('visible');
+
+                // Gabungkan dialog awal dengan final dialogs (wait, branch belum dipilih)
+                // Jadi kita cukup set mainDialogs dulu, baru nanti di handleChoice gabung dengan finalDialogs
+                currentQueue = mainDialogs;
+                currentIndex = 0;
+                processDialog();
+            }, 800);
+        }
+
+        init();
+    </script>
+</body>
+
+</html>
